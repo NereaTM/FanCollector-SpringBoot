@@ -1,5 +1,7 @@
-# FanCollector 
-API diseñada para gestionar colecciones de items coleccionables (figuras, cartas, merchandising, etc.).
+# FanCollector · Backend
+API REST para gestionar colecciones públicas y privadas, compartir plantillas reutilizables y registrar los ítems de cada usuario.
+
+Desarrollada con Java 21 y Spring Boot, conectada al [frontend de FanCollector](https://github.com/NereaTM/FanCollector-React).
 
 ## Tecnologías utilizadas
 ![Java](https://img.shields.io/badge/java-%23ED8B00.svg?style=for-the-badge&logo=openjdk&logoColor=white)
@@ -13,6 +15,24 @@ API diseñada para gestionar colecciones de items coleccionables (figuras, carta
 ![JWT](https://img.shields.io/badge/JWT-000000?style=for-the-badge&logo=JSON%20web%20tokens&logoColor=white)
 ![Cloudinary](https://img.shields.io/badge/Cloudinary-3448C5?style=for-the-badge&logo=Cloudinary&logoColor=white)
 ![Postman](https://img.shields.io/badge/Postman-FF6C37?style=for-the-badge&logo=postman&logoColor=white)
+![JUnit5](https://img.shields.io/badge/JUnit5-25A162?style=for-the-badge&logo=junit5&logoColor=white)
+![Mockito](https://img.shields.io/badge/Mockito-78A641?style=for-the-badge)
+![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
+![Kubernetes](https://img.shields.io/badge/Kubernetes-326CE5?style=for-the-badge&logo=kubernetes&logoColor=white)
+![Amazon EKS](https://img.shields.io/badge/Amazon_EKS-FF9900?style=for-the-badge&logo=amazoneks&logoColor=white)
+
+## Funcionalidades
+- Gestión de usuarios, colecciones e ítems.
+- Colecciones públicas y privadas, con búsqueda y filtros.
+- Plantillas compartidas que cada usuario puede incorporar a sus colecciones.
+- Seguimiento individual de ítems, cantidades, estados y visibilidad.
+- Colecciones favoritas.
+- Autenticación JWT y permisos según rol, propiedad y visibilidad del recurso.
+- Gestión de imágenes con Cloudinary.
+- Validación de datos y manejo centralizado de errores.
+
+## Arquitectura
+Arquitectura por capas con controladores REST, servicios y repositorios Spring Data JPA. Los DTOs separan las peticiones y respuestas de las entidades de persistencia, utilizando ModelMapper para las conversiones.
 
 ## Requisitos previos
 Antes de ejecutar el proyecto, asegúrate de tener instalado:
@@ -46,8 +66,8 @@ Antes de ejecutar el proyecto, asegúrate de tener instalado:
 
 1. **Clonar el repositorio**
    ```bash
-   git clone https://github.com/NereaTM/FanCollector.git
-   cd fancollector
+   git clone https://github.com/NereaTM/FanCollector-SpringBoot.git
+   cd FanCollector-SpringBoot
    ```
 
 2. **Crear el archivo `application-dev.properties`** en `src/main/resources/`.  
@@ -127,24 +147,40 @@ O sin Makefile:
 
 La API estará disponible en `http://localhost:8080`
 
-## CI/CD
-El proyecto cuenta con dos workflows de GitHub Actions:
-- **Deploy a EKS**: se ejecuta en cada push/PR a `main`. Construye la imagen Docker, la sube a Docker Hub y despliega en un clúster de AWS EKS
-- **Tests de integración con Newman**: se ejecuta en PR a `main` y `develop`. Levanta la aplicación con Docker Compose y lanza las pruebas de la colección de Postman
+## Autenticación y permisos
 
-## Autenticación
-La API utiliza JWT para autenticación
-1. **Te registras**
-2. **Te logeas y devuelve un token** 
-3. **Usar el token**: Incluir en header `Authorization: Bearer {token}`
+La API utiliza JWT. Tras registrarte e iniciar sesión, incluye el token en las peticiones protegidas:
 
-### Roles disponibles
-- **ADMIN**: Poder absoluto (público y privado). Único que puede crear usuarios y asignar roles, te lo tienes que asignar desde la base de datos
-- **MODS**: Permisos de USER + editar/borrar contenido público
-- **USER**: Ver público, crear y gestionar sus propias colecciones/items, modificar perfil propio
-- **NO-AUTH**: Crear usuario nuevo y ver colecciones públicas
+```http
+Authorization: Bearer <token>
+```
 
+Los permisos combinan el rol del usuario, la propiedad del recurso y su visibilidad.
+
+| Rol | Acceso general |
+| --- | --- |
+| ADMIN | Administración de usuarios, roles y contenido público y privado. |
+| MODS | Funciones de usuario y moderación de contenido público. |
+| USER | Gestión de sus colecciones, ítems y perfil. |
+| Sin autenticación | Registro y consulta de colecciones públicas. |
+
+## Testing
+
+- Tests unitarios de servicios con JUnit 5 y Mockito.
+- Tests de controladores con MockMvc.
+- Casos de prueba de validaciones, permisos, recursos inexistentes y relaciones duplicadas.
+- Colección de Postman ejecutada con Newman en un workflow de integración.
+
+Las pruebas se encuentran en `src/test/` y las colecciones de Postman en `docs/postman/`.
 
 ## Colección de Postman
 [Ver Postman](https://github.com/NereaTM/FanCollector/tree/develop/docs/README.md)
 
+## CI/CD
+- Dockerfile multietapa: compilación con Maven y ejecución con Java 21.
+- Docker Compose para iniciar la API y MariaDB, con persistencia de datos y comprobación de disponibilidad de la base de datos.
+- Manifiestos de Kubernetes en `k8s/`.
+- Workflow de despliegue que construye la imagen, la publica en Docker Hub y aplica el Deployment en Amazon EKS.
+- Workflow de integración que levanta los servicios y ejecuta la colección de Postman con Newman en las pull requests a `main` y `develop`.
+
+El despliegue en EKS requiere un clúster existente y los secretos correspondientes configurados en GitHub Actions.

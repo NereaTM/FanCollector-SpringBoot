@@ -1,7 +1,7 @@
 # FanCollector · Backend
 API REST para gestionar colecciones públicas y privadas, compartir plantillas reutilizables y registrar los ítems de cada usuario.
 
-Desarrollada con Java 21 y Spring Boot, conectada al [frontend de FanCollector](https://github.com/NereaTM/FanCollector-React).
+Conectada al [frontend de FanCollector](https://github.com/NereaTM/FanCollector-React).
 
 ## Tecnologías utilizadas
 ![Java](https://img.shields.io/badge/java-%23ED8B00.svg?style=for-the-badge&logo=openjdk&logoColor=white)
